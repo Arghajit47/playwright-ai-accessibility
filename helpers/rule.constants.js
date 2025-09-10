@@ -1,0 +1,63 @@
+// This constant holds the cleanly formatted rules derived from your table.
+
+const AXE_RULESET = `
+- Rule: "[accesskey] values are unique", Weight: 7
+- Rule: "[aria-*] attributes match their roles", Weight: 10
+- Rule: "Values assigned to role=\"\" are valid ARIA roles", Weight: 1
+- Rule: "button, link, and menuitem elements have accessible names", Weight: 7
+- Rule: "Elements with role=\"dialog\" or role=\"alertdialog\" have accessible names", Weight: 7
+- Rule: "[aria-hidden=\"true\"] is not present on the document <body>", Weight: 10
+- Rule: "[aria-hidden=\"true\"] elements do not contain focusable descendants", Weight: 7
+- Rule: "ARIA input fields have accessible names", Weight: 7
+- Rule: "ARIA meter elements have accessible names", Weight: 7
+- Rule: "ARIA progressbar elements have accessible names", Weight: 7
+- Rule: "[role]s have all required [aria-*] attributes", Weight: 10
+- Rule: "Elements with an ARIA [role] that require children to contain a specific [role] have all required children", Weight: 10
+- Rule: "[role]s are contained by their required parent element", Weight: 10
+- Rule: "[role] values are valid", Weight: 7
+- Rule: "Elements with the role=text attribute don't have focusable descendants", Weight: 7
+- Rule: "ARIA toggle fields have accessible names", Weight: 7
+- Rule: "ARIA tooltip elements have accessible names", Weight: 7
+- Rule: "ARIA treeitem elements have accessible names", Weight: 7
+- Rule: "[aria-*] attributes have valid values", Weight: 10
+- Rule: "[aria-*] attributes are valid and not misspelled", Weight: 10
+- Rule: "Buttons have an accessible name", Weight: 10
+- Rule: "The page contains a heading, skip link, or landmark region", Weight: 7
+- Rule: "Background and foreground colors have a sufficient contrast ratio", Weight: 7
+- Rule: "<dl>'s contain only properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements", Weight: 7
+- Rule: "Definition list items are wrapped in <dl> elements", Weight: 7
+- Rule: "Document has a <title> element", Weight: 7
+- Rule: "[id] attributes on active, focusable elements are unique", Weight: 7
+- Rule: "ARIA IDs are unique", Weight: 10
+- Rule: "No form fields have multiple labels", Weight: 3
+- Rule: "<frame> or <iframe> elements have a title", Weight: 7
+- Rule: "Heading elements appear in a sequentially-descending order", Weight: 3
+- Rule: "<html> element has a [lang] attribute", Weight: 7
+- Rule: "<html> element has a valid value for its [lang] attribute", Weight: 7
+- Rule: "<html> element has an [xml:lang] attribute with the same base languge as the [lang] attribute", Weight: 3
+- Rule: "Image elements have [alt] attributes", Weight: 10
+- Rule: "Image elements do not have [alt] attributes that are redundant text", Weight: 1
+- Rule: "Input buttons have discernible text", Weight: 10
+- Rule: "<input type=\"image\"> elements have [alt] text", Weight: 10
+- Rule: "Elements with visible text labels have matching accessible names", Weight: 7
+- Rule: "Form elements have associated labels", Weight: 7
+- Rule: "Links are distinguishable without relying on color", Weight: 7
+- Rule: "Links have a discernible name", Weight: 7
+- Rule: "Lists contain only <li> elements and script supporting elements (<script> and <template>)", Weight: 7
+- Rule: "List items (<li>) are contained within <ul>, <ol> or <menu> parent elements", Weight: 7
+- Rule: "The document does not use <meta http-equiv=\"refresh\">", Weight: 10
+- Rule: "[user-scalable=\"no\"] is not used in the <meta name=\"viewport\"> element and the [maximum-scale] attribute is not less than 5", Weight: 10
+- Rule: "<object> elements have alternate text", Weight: 7
+- Rule: "Select elements have associated label elements", Weight: 7
+- Rule: "Skip links are focusable", Weight: 3
+- Rule: "No element has a [tabindex] value greater than 0", Weight: 7
+- Rule: "Tables have different content in the summary attribute and <caption>", Weight: 1
+- Rule: "Tables use <caption> instead of cells with the [colspan] attribute to indicate a caption", Weight: 7
+- Rule: "<td> elements in a large <table> have one or more table headers", Weight: 10
+- Rule: "Cells in a <table> element that use the [headers] attribute refer to table cells within the same table", Weight: 7
+- Rule: "<th> elements and elements with [role=\"columnheader\"/\"rowheader\"] have data cells they describe", Weight: 7
+- Rule: "[lang] attributes have a valid value", Weight: 7
+- Rule: "<video> elements contain a <track> element with [kind=\"captions\"]", Weight: 10
+`;
+
+module.exports = { AXE_RULESET };

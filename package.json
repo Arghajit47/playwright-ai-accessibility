@@ -1,0 +1,26 @@
+{
+  "name": "playwright-accessibility",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "report": "node helpers/html-accessibility-report.js",
+    "test:axe-core": "npx playwright test tests/accessibility.spec.js",
+    "test:ai": "npx playwright test tests/ai-accessibility.spec.js",
+    "test:all": "npm run test:axe-core && npm run test:ai"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^24.3.1"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.62.0",
+    "@axe-core/playwright": "^4.10.2",
+    "@google/generative-ai": "^0.24.1",
+    "axe-html-reporter": "^2.2.11",
+    "dotenv": "^17.2.2"
+  }
+}
