@@ -25,7 +25,7 @@ test("has title", async ({ page }) => {
     results,
     options: {
       outputDir: "axe-reports",
-      reportFileName: `accessibility-report-${new Date().toISOString()}.html`,
+      reportFileName: `${test.info().title}.html`,
     },
   });
 });
