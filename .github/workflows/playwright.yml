@@ -19,8 +19,8 @@ jobs:
         run: npx playwright install --with-deps
       - name: Run Playwright tests
         env:
-          SUPABASE_BUCKET_NAME: ${{ secrets.API_KEY }}
-          SUPABASE_URL: ${{ secrets.MODEL_NAME }}  
+          API_KEY: ${{ secrets.API_KEY }}
+          MODEL_NAME: ${{ secrets.MODEL_NAME }}  
         run: npm run test:all
       - name: Generate HTML report
         run: npm run report
