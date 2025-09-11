@@ -8,7 +8,7 @@ const { runAccessibilityAnalysis } = require("../helpers/utils");
 
 dotenv.config();
 
-test.describe.only("Playwright - AI Accessibility Agent", () => {
+test.describe("Playwright - AI Accessibility Agent", () => {
   test("CommetChat audit", async ({ page }) => {
     test.setTimeout(180000); // Allow ample time for the comprehensive multimodal call
 
