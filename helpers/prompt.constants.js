@@ -1,24 +1,32 @@
+/**
+ * Template prompt for accessibility analysis.
+ * This constant contains the structured prompt used to guide AI models
+ * in performing WCAG 2.1 AA accessibility audits by analyzing data from
+ * multiple sources including Axe-Core scan results, accessibility tree,
+ * and full page screenshots.
+ * @type {string}
+ */
 const ACCESSIBILITY_ANALYSIS_PROMPT = `
 [START PROMPT]
 **1. PERSONA AND OBJECTIVE**
-You are a world-class accessibility expert. Your objective is to conduct a comprehensive WCAG 2.1 AA audit using a holistic set of data.
+You are a world-class accessibility expert. Your objective is to conduct a comprehensive WCAG 2.1 AA audit. You will synthesize findings from two different tools to create a single, unified report.
 
 **2. INPUT DATA SOURCES**
-You are being provided with TWO primary sources of truth:
-- **Source 1: Accessibility Tree JSON:** A structured JSON representation of the page's accessibility tree. This shows the computed roles, names, and states of elements as a screen reader would interpret them. This is your primary source for semantic and structural issues.
-- **Source 2: Full Page Screenshot:** A visual rendering of the entire page. This is your primary source for all visual issues, including color contrast, text readability, focus indicators, and layout problems.
-
-You also have a supplementary **AXE RULESET** for reference on best practices and severity weighting.
+You are being provided with THREE primary sources of truth:
+- **Source 1: Axe-Core Scan Results:** A JSON object from an automated Axe-Core scan. This is the primary source of truth for all programmatic and code-based issues. **You must treat these findings as correct.**
+- **Source 2: Accessibility Tree JSON:** A structured JSON representation of the page's accessibility tree. Use this to find the programmatic details (name, role, state) of elements.
+- **Source 3: Full Page Screenshot:** A visual rendering of the entire page. Use this to identify visual and contextual issues that Axe-Core cannot detect (e.g., confusing layouts, insufficient tap target sizes, actual color contrast against complex backgrounds).
 
 **3. CORE ANALYSIS LOGIC (ALGORITHM TO FOLLOW)**
-You must synthesize information from both sources to form a complete picture.
-- **Cross-Reference:** Find visual issues in the Screenshot (e.g., low-contrast text, missing focus rings) and use the Accessibility Tree JSON to identify the element's name and role for your report. Find structural issues in the JSON (e.g., a button with a missing name) and refer to the screenshot to understand its context.
-- **Identify Key Violations:** Your analysis must cover:
-  - **Color Contrast:** Identify any text where the contrast against its background is insufficient.
-  - **Accessible Names:** Report any interactive elements (buttons, links, inputs) that are missing a clear, descriptive name in the accessibility tree.
-  - **Image Alt Text:** Check if images have descriptive 'name' properties in the tree. If an image is purely decorative, its name should be empty.
-  - **Heading Structure:** Check if heading levels in the tree follow a logical order.
-  - **Form Labeling:** Ensure all form inputs have associated, correctly computed names.
+Your task is to create a single, consolidated list of issues by following these steps:
+- **Integrate Axe Findings:** Include all issues reported by the Axe-Core scan in your final report.
+- **Enhance with Visual Context:** For each issue found by Axe, use the screenshot and accessibility tree to add context or confirm its impact.
+- **Identify Visual-Only Issues:** Analyze the screenshot for issues that Axe MISSED. Your unique value is in finding issues like:
+    - Text on background images that is hard to read.
+    - Interactive elements that are visually too small to be easily tapped.
+    - Focus indicators that are not clearly visible.
+    - Layouts that are visually confusing even if the DOM order is correct.
+- **Do Not Contradict:** Do not report an issue that directly contradicts a passing result from the Axe-Core scan for a specific programmatic rule (e.g., if Axe says all images have alt text, do not claim one is missing).
 
 **4. STRICT OUTPUT REQUIREMENTS**
 - Your entire response MUST be a single, raw JSON object: { "summary": { "totalIssues": <number>, "auditNotes": <string>, "pageTitle": <string>, "auditUrl": <string>, issueCounts: { "High": <number>, "Medium": <number>, "Low": <number> }, "issues": [ ... ] }.
@@ -29,6 +37,9 @@ You must synthesize information from both sources to form a complete picture.
 Use the 'Weight' from the ruleset as a guide: Weight 10 -> "High", 4-9 -> "Medium", 1-3 -> "Low". Use your expert judgment for visual-only issues.
 ---
 [DATA PAYLOAD]
+**AXE-CORE SCAN RESULTS:**
+{AXE_RESULTS_PLACEHOLDER}
+
 **ACCESSIBILITY TREE JSON:**
 {ACCESSIBILITY_TREE_PLACEHOLDER}
 
@@ -37,21 +48,34 @@ Use the 'Weight' from the ruleset as a guide: Weight 10 -> "High", 4-9 -> "Mediu
 [END PAYLOAD]
 `;
 
-// Helper function to build the complete prompt with data
+/**
+ * Builds a complete accessibility analysis prompt by combining the template with actual data.
+ *
+ * @param {Object} axeResults - Results from an Axe-Core accessibility scan
+ * @param {Object} accessibilitySnapshot - JSON representation of the page's accessibility tree
+ * @param {string} axeRuleset - Supplementary Axe ruleset information
+ * @param {string} [pageUrl=""] - URL of the page being audited (optional)
+ * @returns {string} The complete prompt with all placeholders replaced with actual data
+ */
 function buildAccessibilityPrompt(
+  axeResults,
   accessibilitySnapshot,
   axeRuleset,
   pageUrl = ""
 ) {
   return ACCESSIBILITY_ANALYSIS_PROMPT.replace(
-    "{ACCESSIBILITY_TREE_PLACEHOLDER}",
-    JSON.stringify(accessibilitySnapshot, null, 2)
+    "{AXE_RESULTS_PLACEHOLDER}",
+    JSON.stringify(axeResults, null, 2)
   )
+    .replace(
+      "{ACCESSIBILITY_TREE_PLACEHOLDER}",
+      JSON.stringify(accessibilitySnapshot, null, 2)
+    )
     .replace("{AXE_RULESET_PLACEHOLDER}", axeRuleset)
     .replace(/"auditUrl": <string>/g, `"auditUrl": "${pageUrl}"`);
 }
 
 module.exports = {
   ACCESSIBILITY_ANALYSIS_PROMPT,
-  buildAccessibilityPrompt
+  buildAccessibilityPrompt,
 };

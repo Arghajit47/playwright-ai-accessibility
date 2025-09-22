@@ -21,6 +21,7 @@
     "@axe-core/playwright": "^4.10.2",
     "@google/generative-ai": "^0.24.1",
     "axe-html-reporter": "^2.2.11",
-    "dotenv": "^17.2.2"
+    "dotenv": "^17.2.2",
+    "puppeteer": "^24.22.0"
   }
 }

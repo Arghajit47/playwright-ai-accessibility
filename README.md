@@ -1,17 +1,17 @@
 # Playwright Accessibility Testing Suite
 
-A comprehensive accessibility testing framework built with Playwright and AI-powered analysis using Google Gemini and Claude models. This suite provides automated accessibility audits with detailed reporting, interactive HTML reports, and AI-driven insights.
+A comprehensive accessibility testing framework built with Playwright, Axe-Core, and AI-powered analysis using Google Gemini and Claude models. This suite provides automated accessibility audits with detailed reporting, interactive HTML reports, and AI-driven insights.
 
 ## ✨ Features
 
-### Core Functionality
-
-- **Automated Accessibility Testing**: Uses Playwright's built-in accessibility tree analysis
-- **AI-Powered Analysis**: Integrates with Google Gemini and Claude AI models for intelligent accessibility insights
-- **Interactive HTML Reports**: Beautiful, filterable reports with severity-based categorization
-- **Screenshot Integration**: Visual context for accessibility issues
-- **Multi-Browser Support**: Tests across different browser engines
-- **Configurable Rules**: Comprehensive WCAG 2.1 AA compliance checking
+- **Core Functionality**:
+  - Automated accessibility testing with Playwright
+  - Axe-Core integration for standards-based accessibility validation
+  - AI-powered analysis of accessibility issues
+  - Full-page screenshots for visual context
+  - Comprehensive accessibility tree capture
+  - Multi-Browser Support
+  - Configurable Rules
 
 ### AI Model Support
 
@@ -31,7 +31,7 @@ A comprehensive accessibility testing framework built with Playwright and AI-pow
 
 ## 📂 Project Structure
 
-```
+```bash
 playwright-accessibility/
 ├── .env                           # Environment configuration
 ├── .github/workflows/             # CI/CD workflows
@@ -69,7 +69,8 @@ playwright-accessibility/
 
 3. **Environment Setup**:
    Create a `.env` file with your API keys:
-   ```env
+
+   ```bash
    API_KEY=your_claude_api_key_here or, your_gemini_api_key_here
    MODEL_NAME=gemini-2.5-pro  # or claude-3-sonnet-20240229
    ```
@@ -151,9 +152,19 @@ User-friendly reports featuring:
 
 ### AI Accessibility Testing Workflow
 
-The system executes a logical, multi-stage process to move from a live webpage to a comprehensive audit report. Each stage builds upon the last, ensuring a thorough and context-aware analysis.
-
 #### Phase 1: Setup & Data Capture
+
+- Initialize browser and navigate to target URL
+- Capture the page's accessibility tree with Playwright
+- Run Axe-Core scan to identify standards-based accessibility issues
+- Take full-page screenshot for visual context
+
+#### Phase 2: Core AI Analysis
+
+- Process accessibility data from both Playwright and Axe-Core
+- Format data for optimal AI processing
+- Submit to AI model (Google Gemini or Claude)
+- Receive detailed analysis and recommendations
 
 1. The test is initiated by the Playwright test runner
 2. The system loads necessary configurations, including:
@@ -167,7 +178,7 @@ The system executes a logical, multi-stage process to move from a live webpage t
      - Captures complete visual rendering
      - Enables contextual and stylistic analysis
 
-#### Phase 2: Core AI Analysis
+#### AI Analysis Processing
 
 1. System selects the configured AI model (e.g., Google Gemini 2.5 Pro)
 2. Prompt Builder module:
@@ -247,7 +258,7 @@ This design promotes maintainability and scalability.
 
 #### C. AI Abstraction Layer
 
-**AIService.js**
+### AIService.js
 
 - Critical architectural component
 - Abstracts AI model interactions
@@ -261,7 +272,7 @@ This design promotes maintainability and scalability.
 
 #### D. Reporting Module
 
-**ReportGenerator.js**
+### ReportGenerator.js
 
 - Processes AI Service JSON output
 - Creates dual artifacts:
@@ -272,32 +283,18 @@ This design promotes maintainability and scalability.
   - QA teams
 - Provides actionable insights
 
-### Core Functions (`utils.js`)
+### Core Functions (utils.js)
 
-#### `runAccessibilityAnalysis(page, url, options)`
+- **runAccessibilityAnalysis**: The main orchestration function that:
+  1. Navigates to the specified URL
+  2. Runs Axe-Core scan for standards-based accessibility testing
+  3. Captures accessibility data from Playwright
+  4. Performs AI analysis using both data sources
+  5. Saves the final report
 
-Main orchestration function that:
+- **captureAccessibilityData**: Captures the accessibility tree and a full-page screenshot
 
-- Navigates to target URL
-- Captures accessibility data and screenshots
-- Performs AI analysis
-- Generates comprehensive reports
-
-#### `captureAccessibilityData(page)`
-
-Captures:
-
-- Accessibility tree snapshot
-- Full-page screenshot
-- Viewport metadata
-
-#### `performAIAnalysis(model, prompt, screenshot)`
-
-Analyzes accessibility issues using:
-
-- AI model integration
-- Custom prompt engineering
-- Multimodal analysis (text + image)
+- **performAIAnalysis**: Processes the combined Axe-Core results and accessibility tree data through the selected AI model
 
 #### `saveAccessibilityReport(data, filename)`
 
@@ -445,3 +442,44 @@ For questions, issues, or contributions:
 ---
 
 **Built with ❤️ using Playwright, AI, and modern web technologies.**
+
+## 📊 Examples and Demos
+
+### Reference Accessible Website
+
+The repository includes a fully accessible website example (`full-accessible-website.html`) that demonstrates accessibility best practices:
+
+- Semantic HTML structure with proper heading hierarchy
+- ARIA attributes for enhanced screen reader compatibility
+- Skip links for keyboard navigation
+- Proper form labeling and required field indicators
+- Color contrast compliance
+- Responsive design with accessibility considerations
+- Reduced motion preferences support
+
+You can use this example to:
+
+1. Learn accessibility implementation techniques
+2. Test the accessibility analysis tools against a known-good implementation
+3. Compare results between accessible and inaccessible versions of similar UIs
+
+To test with the demo website, run a local server and update the URL in your test file:
+
+```bash
+npx http-server
+```
+
+Then update your test URL to point to the local server:
+
+```javascript
+const url = "http://localhost:8080/full-accessible-website.html";
+```
+
+## 🔄 Recent Improvements
+
+- **Axe-Core Integration**: Added Axe-Core for standards-based accessibility testing alongside Playwright's accessibility tree analysis
+- **Demo Accessible Website**: Added a reference implementation of accessibility best practices
+- **Interactive HTML Reports**: Enhanced with filtering capabilities and visual indicators
+- **Code Architecture**: Improved code organization and documentation
+- **Module System Migration**: Continued improvements to module structure
+- **AI Integration**: Enhanced prompt engineering for better AI analysis

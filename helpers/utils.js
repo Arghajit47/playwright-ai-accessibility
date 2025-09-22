@@ -1,15 +1,25 @@
 const fs = require("fs");
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const { Anthropic } = require("@anthropic-ai/sdk");
+const { AxeBuilder } = require("@axe-core/playwright"); // <-- ADDED IMPORT
+import puppeteer from "puppeteer";
 
-// --- HELPER FUNCTION FOR VISION API ---
+/**
+ * Converts a file to a generative part for multimodal AI models
+ * @param {string} path - Path to the file to convert
+ * @param {string} mimeType - MIME type of the file (e.g., 'image/png')
+ * @returns {Object} An object with inlineData containing base64 data and mimeType
+ */
 function fileToGenerativePart(path, mimeType) {
   return {
     inlineData: { data: fs.readFileSync(path).toString("base64"), mimeType },
   };
 }
 
-// --- GOOGLE AI INITIALIZATION AND MODEL CONFIGURATION ---
+/**
+ * Initializes and configures a Google Generative AI model
+ * @returns {Object} Configured Google AI model instance ready for use
+ */
 function initializeGoogleAIModel() {
   // Initialize the Google AI client
   const genAI = new GoogleGenerativeAI(process.env.API_KEY);
@@ -20,6 +30,11 @@ function initializeGoogleAIModel() {
   return model;
 }
 
+/**
+ * Initializes and configures a Claude AI model from Anthropic
+ * @returns {Object} Object with methods that provide a wrapper around the Claude API
+ * with interfaces compatible with the Google AI model format
+ */
 function initializeClaudeAIModel() {
   // Initialize the Anthropic client
   const anthropic = new Anthropic({
@@ -28,6 +43,11 @@ function initializeClaudeAIModel() {
 
   // Return a wrapper function that uses the specified Claude model
   return {
+    /**
+     * Generates content using Claude model with compatibility for Gemini-style inputs
+     * @param {Array|Object|string} input - Input in various formats (array, object with messages, or string)
+     * @returns {Promise<Object>} Response wrapper with text method for compatibility
+     */
     generateContent: async (input) => {
       let messages;
 
@@ -90,7 +110,12 @@ function initializeClaudeAIModel() {
       };
     },
 
-    // For compatibility with vision tasks (similar to Gemini's multimodal capabilities)
+    /**
+     * Generates content with images using Claude's multimodal capabilities
+     * @param {string} prompt - Text prompt to send to the model
+     * @param {Array} images - Array of image objects with mimeType and data properties
+     * @returns {Promise<Object>} Raw Claude API response
+     */
     generateContentWithImages: async (prompt, images = []) => {
       const messages = [
         {
@@ -119,6 +144,11 @@ function initializeClaudeAIModel() {
   };
 }
 
+/**
+ * Dynamically selects and initializes the appropriate AI model based on environment variables
+ * @returns {Object} Initialized AI model instance (either Google or Claude)
+ * @throws {Error} If the model name environment variable is not supported
+ */
 function initializeAIModel() {
   // Dynamically choose AI model based on MODEL_NAME environment variable
   const modelName = process.env.MODEL_NAME;
@@ -154,7 +184,7 @@ function ensureDirectoriesExist(
  * Captures accessibility data and screenshot for a page
  * @param {Page} page - Playwright page object
  * @param {string} projectName - Name of the project for file naming
- * @returns {Promise<{accessibilitySnapshot: Object, screenshotPath: string}>}
+ * @returns {Promise<{accessibilitySnapshot: Object, screenshotPath: string}>} Object containing accessibility data and screenshot path
  */
 async function captureAccessibilityData(page, projectName) {
   console.log("\n--- STAGE 1: Capturing Page Context ---");
@@ -172,7 +202,8 @@ async function captureAccessibilityData(page, projectName) {
 }
 
 /**
- * Performs AI analysis on accessibility data and screenshot
+ * Performs AI analysis on accessibility data, screenshot, and Axe results
+ * @param {Object} axeResults - The results from the Axe-Core scan
  * @param {Object} accessibilitySnapshot - Accessibility tree snapshot
  * @param {string} screenshotPath - Path to screenshot file
  * @param {string} pageUrl - URL of the page being analyzed
@@ -180,6 +211,7 @@ async function captureAccessibilityData(page, projectName) {
  * @returns {Promise<Object>} - AI analysis report
  */
 async function performAIAnalysis(
+  axeResults, // <-- ADDED axeResults PARAMETER
   accessibilitySnapshot,
   screenshotPath,
   pageUrl,
@@ -193,7 +225,9 @@ async function performAIAnalysis(
     const model = initializeAIModel();
     const { buildAccessibilityPrompt } = require("./prompt.constants.js");
 
+    // Pass the new axeResults to the prompt builder
     const prompt = buildAccessibilityPrompt(
+      axeResults, // <-- PASS IT HERE
       accessibilitySnapshot,
       ruleSet,
       pageUrl
@@ -201,7 +235,7 @@ async function performAIAnalysis(
 
     const imagePart = fileToGenerativePart(screenshotPath, "image/png");
     const result = await model.generateContent([prompt, imagePart]);
-
+    
     const responseText = result.response
       .text()
       .replace(/^\s*```json\s*\n?/, "")
@@ -226,7 +260,7 @@ function saveAccessibilityReport(report, projectName, suffix = "report") {
   console.log("\n--- STAGE 3: FINAL REPORTING ---");
 
   const finalReportString = JSON.stringify(report, null, 2);
-  const reportPath = `accessibility-reports/${projectName}-${suffix}.json`;
+  const reportPath = `accessibility-reports/${projectName}-${suffix}-${Date.now()}.json`;
 
   console.log("\n--- ACCESSIBILITY REPORT ---");
   console.log(finalReportString);
@@ -239,7 +273,7 @@ function saveAccessibilityReport(report, projectName, suffix = "report") {
 }
 
 /**
- * Complete accessibility analysis workflow
+ * Complete and UNIFIED accessibility analysis workflow
  * @param {Page} page - Playwright page object
  * @param {string} url - URL to analyze
  * @param {string} projectName - Name of the project
@@ -260,19 +294,29 @@ async function runAccessibilityAnalysis(
   // Ensure required directories exist
   ensureDirectoriesExist();
 
-  // Capture accessibility data and screenshot
+  // --- NEW UNIFIED WORKFLOW ---
+  console.log("\n--- STAGE 1: Capturing Page Context (Axe + Playwright) ---");
+
+  // 1. Run Axe-Core scan first
+  const axeResults = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  console.log("  Captured Axe-Core Scan Results.");
+
+  // 2. Capture Playwright data
   const { accessibilitySnapshot, screenshotPath } =
     await captureAccessibilityData(page, projectName);
 
-  // Perform AI analysis
+  // 3. Perform AI analysis using BOTH Axe and Playwright data
   const report = await performAIAnalysis(
+    axeResults, // <-- PASS AXE RESULTS
     accessibilitySnapshot,
     screenshotPath,
     page.url(),
     ruleSet
   );
 
-  // Save the report
+  // 4. Save the final, unified report
   const reportPath = saveAccessibilityReport(report, projectName, suffix);
 
   return { report, reportPath };

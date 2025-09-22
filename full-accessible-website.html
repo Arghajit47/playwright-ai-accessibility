@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accessible Website - Fixed Contrast Issue</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #222; /* Darker text for better contrast */
+        background-color: #fff;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .skip-link {
+        position: absolute;
+        top: -40px;
+        left: 0;
+        background: #00458c; /* Darker blue for better contrast */
+        color: white;
+        padding: 8px;
+        z-index: 100;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      .skip-link:focus {
+        top: 0;
+        outline: 3px solid #00458c;
+      }
+
+      header {
+        background-color: #00458c; /* Darker blue for better contrast */
+        color: white;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 4px;
+      }
+
+      nav ul {
+        display: flex;
+        list-style: none;
+        flex-wrap: wrap;
+      }
+
+      nav li {
+        margin-right: 1rem;
+      }
+
+      nav a {
+        color: white;
+        text-decoration: none;
+        padding: 0.5rem;
+        border-radius: 4px;
+        font-weight: bold;
+      }
+
+      nav a:hover,
+      nav a:focus {
+        background-color: #00264d;
+        outline: 2px solid white;
+      }
+
+      main {
+        padding: 1rem;
+      }
+
+      section {
+        margin-bottom: 2rem;
+      }
+
+      h1,
+      h2 {
+        margin-bottom: 1rem;
+        color: #003366; /* Darker heading color */
+      }
+
+      p {
+        margin-bottom: 1rem;
+      }
+
+      .card {
+        border: 2px solid #ddd; /* Thicker border for better definition */
+        border-radius: 4px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background-color: #f9f9f9;
+      }
+
+      button,
+      .button {
+        background-color: #00458c; /* Darker blue for better contrast */
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: bold;
+      }
+
+      button:hover,
+      button:focus,
+      .button:hover,
+      .button:focus {
+        background-color: #00264d;
+        outline: 2px solid #00458c;
+      }
+
+      form label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: bold;
+        color: #003366; /* Darker label color */
+      }
+
+      form input,
+      form textarea {
+        width: 100%;
+        padding: 0.75rem; /* More padding for better touch targets */
+        margin-bottom: 1rem;
+        border: 2px solid #555; /* Darker border for better contrast */
+        border-radius: 4px;
+        font-size: 1rem;
+        background-color: #fff;
+        color: #222; /* Darker text color for better contrast */
+      }
+
+      form input:focus,
+      form textarea:focus {
+        outline: 3px solid #00458c;
+        border-color: #00458c;
+      }
+
+      /* Specific fix for the textarea contrast issue */
+      #message {
+        background-color: #fff;
+        color: #222; /* Ensuring dark text on light background */
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      footer {
+        background-color: #003366; /* Darker background for better contrast */
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+        border-radius: 4px;
+        margin-top: 2rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .contrast-fix {
+        background-color: #fff;
+        color: #222;
+        padding: 1rem;
+        border-left: 4px solid #00458c;
+        margin: 1rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header>
+      <h1>Accessible Website</h1>
+      <nav aria-label="Main navigation">
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <section id="home">
+        <h2>Welcome to our accessible website</h2>
+        <p>
+          This is a small example website that demonstrates accessibility best
+          practices.
+        </p>
+
+        <div class="card">
+          <h3>Why accessibility matters</h3>
+          <p>
+            Web accessibility ensures that people with disabilities can
+            perceive, understand, navigate, and interact with websites.
+          </p>
+          <button aria-describedby="button-help">Learn more</button>
+          <p id="button-help" class="visually-hidden">
+            Opens a dialog with more information about web accessibility
+          </p>
+        </div>
+
+        <div class="contrast-fix">
+          <h3>Color Contrast Issue Fixed</h3>
+          <p>
+            The accessibility audit identified a potential color contrast issue
+            with the textarea. This has been resolved by ensuring proper
+            contrast ratios and eliminating any element overlap.
+          </p>
+        </div>
+      </section>
+
+      <section id="about">
+        <h2>About Us</h2>
+        <p>
+          We are committed to creating inclusive digital experiences for
+          everyone.
+        </p>
+      </section>
+
+      <section id="services">
+        <h2>Our Services</h2>
+        <ul aria-label="List of services">
+          <li>Accessibility audits</li>
+          <li>Consulting</li>
+          <li>Training</li>
+          <li>Remediation</li>
+        </ul>
+      </section>
+
+      <section id="contact">
+        <h2>Contact Us</h2>
+        <form aria-labelledby="contact-form">
+          <div id="contact-form" class="visually-hidden">Contact form</div>
+
+          <label for="name">Name:</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            required
+            aria-required="true"
+          />
+
+          <label for="email">Email:</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            aria-required="true"
+          />
+
+          <label for="message">Message:</label>
+          <textarea
+            id="message"
+            name="message"
+            rows="4"
+            required
+            aria-required="true"
+            aria-label="Type your message here"
+          ></textarea>
+
+          <button type="submit">Send Message</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2023 Accessible Website Example. All rights reserved.</p>
+      <p>Designed with ♥ for accessibility</p>
+    </footer>
+  </body>
+</html>
